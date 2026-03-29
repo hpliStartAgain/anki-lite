@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Topic {
+  id          String   @id @default(uuid())
+  name        String   // 主题名称，如 "Spark 调优", "TCP协议栈"
+  description String?  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  cards       Card[]
+}
+
+model Card {
+  id              String   @id @default(uuid())
+  topicId         String
+  topic           Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  
+  // 题目定义
+  cardType        String   @default("PRINCIPLE") // 题型分类: PRINCIPLE, ALGORITHM, SYSTEM_DESIGN
+  question        String   // AI 生成的面试题
+  referenceAnswer String   // AI 生成的参考答案标准或得分点
+  
+  // SM-2 记忆算法核心字段
+  interval        Int      @default(0)   
+  repetition      Int      @default(0)   
+  easeFactor      Float    @default(2.5) 
+  nextReviewDate  DateTime @default(now()) 
+  
+  // AI 评估最新状态字段
+  lastScore       Int?     
+  lastFeedback    String?  
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  reviewLogs      ReviewLog[]
+}
+
+model ReviewLog {
+  id          String   @id @default(uuid())
+  cardId      String
+  card        Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  score       Int      // 1-5 评分
+  reviewedAt  DateTime @default(now())
+}
+
+model StudyProfile {
+  id             String   @id @default(uuid())
+  restDays       String   @default("[]")   // 休息日设置（例如："[0]" 周日彻底休息，不推题）
+  lightDays      String   @default("[]")   // 轻松日（例如："[3]" 周三复习量削减）
+  dailyLimit     Int      @default(20)     // 常规每日发题量上限
+  aiAdvice       String?                   // AI 对当前规划给出的指导建议
+  updatedAt      DateTime @updatedAt
+}
