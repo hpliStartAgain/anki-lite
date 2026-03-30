@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { createOpenAI } from '@ai-sdk/openai';
 import { generateObject } from 'ai';
 import { z } from 'zod';
-
-const prisma = new PrismaClient();
 
 const openaiProvider = createOpenAI({
   apiKey: process.env.OPENAI_API_KEY || 'dummy_key',
@@ -43,7 +41,7 @@ export async function POST(req: Request) {
     }
 
     const { object } = await generateObject({
-      model: openaiProvider(modelName),
+      model: openaiProvider.chat(modelName),
       system: `你是一位 AI 学习护航教练。根据候选人近期的【答题记录平均分】和配置，结合防疲劳与循序渐进原则，给出接下来几天针对性的训练调整建议。`,
       prompt: `当前配置: 每日上限 ${profile.dailyLimit}题. 休息日 ${profile.restDays}. 轻松日 ${profile.lightDays}.\n\n${statsString}\n\n请输出分析结果。`,
       schema: z.object({

@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { createOpenAI } from '@ai-sdk/openai';
 import { generateObject } from 'ai';
 import { z } from 'zod';
-
-const prisma = new PrismaClient();
 
 const openaiProvider = createOpenAI({
   apiKey: process.env.OPENAI_API_KEY || 'dummy_key',
@@ -31,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     // Call AI to evaluate based on referenceAnswer
     const { object } = await generateObject({
-      model: openaiProvider(modelName),
+      model: openaiProvider.chat(modelName),
       system: `你是一位最严苛的技术面试官。现在针对一道既往的技术题目，候选人进行了作答。你需要对比参考核心采分点，对该回答的准确度、深度和边界考量进行苛刻评估。你必须以 1 到 5 的整数打分（1=完全错误，3=部分正确，5=全面深入），并给出一针见血的反馈。`,
       prompt: `题目: ${card.question}\n核心采分点参考: ${card.referenceAnswer}\n候选人回答: ${userAnswer}\n\n请评估后严格输出符合 JSON schema 的结果。`,
       schema: z.object({

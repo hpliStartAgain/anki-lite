@@ -23,8 +23,45 @@
 }
 
 @layer base {
+  /* ===== 亮色模式 ===== */
   :root {
-    /* Hardcoded dark mode for immersive aesthetic */
+    --background: #fafafa;
+    --foreground: #18181b;
+
+    --card: #ffffff;
+    --card-foreground: #18181b;
+
+    --popover: #ffffff;
+    --popover-foreground: #18181b;
+
+    --primary: #7c3aed;
+    --primary-foreground: #ffffff;
+
+    --secondary: #f4f4f5;
+    --secondary-foreground: #18181b;
+
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+
+    --accent: #f4f4f5;
+    --accent-foreground: #18181b;
+
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+
+    --border: #e4e4e7;
+    --input: #e4e4e7;
+    --ring: #7c3aed;
+
+    --radius: 0.75rem;
+
+    --glow-opacity: 0.12;
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(0, 0, 0, 0.06);
+  }
+
+  /* ===== 暗色模式 ===== */
+  .dark {
     --background: #09090b;
     --foreground: #fafafa;
 
@@ -34,7 +71,7 @@
     --popover: #09090b;
     --popover-foreground: #fafafa;
 
-    --primary: #8b5cf6; /* Vibrant Purple */
+    --primary: #8b5cf6;
     --primary-foreground: #fafafa;
 
     --secondary: #27272a;
@@ -53,7 +90,9 @@
     --input: #27272a;
     --ring: #8b5cf6;
 
-    --radius: 0.75rem;
+    --glow-opacity: 0.5;
+    --glass-bg: rgba(24, 24, 27, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.05);
   }
 
   * {
@@ -63,12 +102,14 @@
     background-color: var(--background);
     color: var(--foreground);
     @apply antialiased selection:bg-primary/30;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 }
 
 .glass-panel {
-  background: rgba(24, 24, 27, 0.4);
+  background: var(--glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  transition: background 0.3s ease, border-color 0.3s ease;
 }

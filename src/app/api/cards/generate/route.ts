@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { createOpenAI } from '@ai-sdk/openai';
 import { generateObject } from 'ai';
 import { z } from 'zod';
-
-const prisma = new PrismaClient();
 
 // Compatibility for OpenAI-like endpoints
 const openaiProvider = createOpenAI({
@@ -39,7 +37,7 @@ export async function POST(req: Request) {
     }
 
     const { object } = await generateObject({
-      model: openaiProvider(modelName),
+      model: openaiProvider.chat(modelName),
       system: `你是一位拥有 10 年以上经验的高级技术面试官，以严谨专业著称。你的任务是根据候选人提供的知识栈生成一道具有深度、考察底层原理或实际场景解决能力的开放式面试题。${specificPrompt}`,
       prompt: `主题：${topic.name}\n如果主题有补充描述：${topic.description || '无'}\n\n请严格按照 JSON 格式输出一道质量极高的面试题。`,
       schema: z.object({
